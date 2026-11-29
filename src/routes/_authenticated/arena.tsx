@@ -59,6 +59,9 @@ function Arena() {
   const [generation, setGeneration] = useState<"quick" | "rag">("quick");
   const [year, setYear] = useState("");
   const [documentIds, setDocumentIds] = useState<string[]>([]);
+  const [lawMode, setLawMode] = useState<"auto" | "articles" | "whole">("auto");
+  const [artFrom, setArtFrom] = useState("");
+  const [artTo, setArtTo] = useState("");
   const [sharedLoaded, setSharedLoaded] = useState(false);
   const { data: skills = [] } = useQuery(skillsQuery(trackId));
   const { data: acts = [] } = useQuery(activitiesQuery("approved", trackId));
@@ -133,7 +136,10 @@ function Arena() {
     await qc.invalidateQueries({ queryKey: ["tracks"] });
   }
 
-  const filters = { mode, generation, documentIds, ...(year ? { year: Number(year) } : {}) };
+  const fromN = Math.max(1, Math.min(5000, Math.trunc(Number(artFrom)) || 0));
+  const toN = Math.max(fromN, Math.min(5000, Math.trunc(Number(artTo)) || fromN));
+  const lawFocus = lawMode === "articles" && artFrom ? { mode: lawMode, from: fromN, to: toN } : { mode: lawMode === "articles" ? "auto" as const : lawMode };
+  const filters = { mode, generation, documentIds, lawFocus, ...(year ? { year: Number(year) } : {}) };
   const { data: realCount, error: countError } = useQuery({ queryKey: ["official-count", trackId, skillId, topic, track?.exam_board, year], queryFn: () => officialCount({ data: { ...ctx, ...filters } }), enabled: mode === "official" && !!skillId && !!topic });
   const modePanel = <section className="space-y-4 border-y py-4">
     <div className="flex flex-wrap gap-2" role="group" aria-label="Origem das questões">
@@ -147,6 +153,13 @@ function Arena() {
     </div> : <div className="space-y-4">
       <Select value={generation} onValueChange={(v) => setGeneration(v === "rag" ? "rag" : "quick")}><SelectTrigger aria-label="Base da geração"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="quick">Modo Rápido</SelectItem><SelectItem value="rag">Baseado em Meus Documentos / Leis</SelectItem></SelectContent></Select>
       {generation === "rag" && <DocumentMaterials key={trackId} trackId={trackId} selected={documentIds} onSelect={setDocumentIds} />}
+      {generation === "rag" && <div className="space-y-2 rounded-md border p-3">
+        <label className="grid gap-1 text-sm font-medium">Foco na lei
+          <Select value={lawMode} onValueChange={(v) => setLawMode(v === "articles" ? "articles" : v === "whole" ? "whole" : "auto")}><SelectTrigger aria-label="Foco na lei"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="auto">Automático pelo tópico</SelectItem><SelectItem value="articles">Artigos específicos</SelectItem><SelectItem value="whole">Lei inteira (artigos ainda não cobrados)</SelectItem></SelectContent></Select>
+        </label>
+        {lawMode === "articles" && <div className="flex flex-wrap items-center gap-2 text-sm">Do art.<Input aria-label="Do artigo" className="w-24" type="number" min={1} max={5000} value={artFrom} onChange={(e) => setArtFrom(e.target.value)} />ao art.<Input aria-label="Até o artigo" className="w-24" type="number" min={1} max={5000} placeholder={artFrom || ""} value={artTo} onChange={(e) => setArtTo(e.target.value)} /></div>}
+        <p className="text-xs text-muted-foreground">As questões seguem o estilo da banca da trilha e mostram o artigo cobrado como fundamento.</p>
+      </div>}
     </div>}
   </section>;
 

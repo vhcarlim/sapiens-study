@@ -38,7 +38,7 @@ describe("tracked AI request", () => {
   it("blocks the 21st built-in call of the day on the free plan without calling the AI", async () => {
     state.used = 20;
     const upstream = vi.fn();
-    await expect(createTrackedAiFetch({ userId: "account-1", supabase: client }, "arena_discuss", upstream as unknown as typeof fetch)).rejects.toThrow(/Limite diário/);
+    await expect(createTrackedAiFetch({ userId: "account-1", supabase: client }, "arena_discuss", upstream as unknown as typeof fetch)).rejects.toThrow(/cota diária/);
     expect(upstream).not.toHaveBeenCalled();
   });
   it("sends gateway calls through the SDK transport while preserving quota and usage tracking", async () => {
