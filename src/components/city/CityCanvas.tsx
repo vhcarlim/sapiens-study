@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { Button } from "@/components/ui/button";
 import * as THREE from "three";
 import type { OrbitControls as OrbitImpl } from "three-stdlib";
 import type { CityState, CityPreferences, CityDistrict } from "@/lib/city";
@@ -86,7 +87,8 @@ function Rig({ target, zoom, reduced, controls }: { target: District; zoom: numb
   useFrame((_, delta) => {
     const c = controls.current; if (!c || !moving.current) return;
     const t = new THREE.Vector3(...DISTRICT_POS[target]);
-    const dist = (target === "geral" ? 14 : 6.5) / zoom;
+    const aspect = camera instanceof THREE.PerspectiveCamera ? camera.aspect : 1;
+    const dist = (target === "geral" ? (aspect < 1 ? 23 : 18) : 8) / zoom;
     goal.current.copy(t).add(new THREE.Vector3(0.7, 0.75, 1).normalize().multiplyScalar(dist));
     const k = reduced ? 1 : 1 - Math.exp(-4 * Math.min(delta, 0.05));
     c.target.lerp(t, k); camera.position.lerp(goal.current, k); c.update();
@@ -109,8 +111,8 @@ export default function CityCanvas({ state, night, preferences, target, zoom, re
   const cols = Math.ceil(Math.sqrt(Math.max(1, state.towers.length)));
   const L = state.lighthouse.intensity;
   const spacing = Math.min(0.7, 2.8 / cols);
-  return <div ref={wrapper} className="h-full w-full" data-city-night={night} data-city-look={preferences.style} data-scene-ready={ready ? "" : undefined}>
-    {p && <Canvas shadows dpr={[1, 1.5]} camera={{ position: [9, 8, 11], fov: 40 }} onPointerMissed={() => onSelect("geral")}>
+  return <div ref={wrapper} className="relative h-full w-full" data-city-night={night} data-city-look={preferences.style} data-scene-ready={ready ? "" : undefined}>
+    {p && <Canvas shadows dpr={[1, 1.5]} camera={{ position: [12, 12, 17], fov: 40 }} onPointerMissed={() => onSelect("geral")}>
       <color attach="background" args={[p.sky]} />
       <fog attach="fog" args={[p.sky, 18, 40]} />
       <hemisphereLight args={[p.light, p.rock, night ? 1.2 : 0.8]} />
@@ -142,10 +144,10 @@ export default function CityCanvas({ state, night, preferences, target, zoom, re
       <Trees count={preferences.greenery === "lush" ? 60 : 28} p={p} center={[0, 0, 0]} radius={5.8} fog={false} perimeter />
       <Lamps night={night} p={p} />
       {preferences.particles && !reduced && <Particles p={p} />}
-      {preferences.labels && target === "geral" && ([['cidadela', 'Cidadela'], ['materias', 'Matérias'], ['arena', 'Arena'], ['revisoes', 'Memória'], ['farol', 'Farol']] as const).map(([d, label]) => <Html key={d} center position={[DISTRICT_POS[d][0], d === 'cidadela' ? 1.4 + state.citadel.stage * 0.6 : 1.3, DISTRICT_POS[d][2]]} zIndexRange={[1, 0]}><span className="pointer-events-none whitespace-nowrap rounded border border-border bg-background/85 px-2 py-1 text-xs font-medium text-foreground">{label}</span></Html>)}
       <ContactShadows position={[0, 0.01, 0]} scale={14} blur={2.4} opacity={0.35} far={4} />
-      <OrbitControls ref={controls} autoRotate={preferences.orbit && !reduced} autoRotateSpeed={0.4} enablePan={false} minDistance={4} maxDistance={22} maxPolarAngle={1.25} enableDamping={!reduced} />
+      <OrbitControls ref={controls} autoRotate={preferences.orbit && !reduced} autoRotateSpeed={0.4} enablePan={false} minDistance={4} maxDistance={30} maxPolarAngle={1.25} enableDamping={!reduced} />
       <Rig target={target} zoom={zoom} reduced={reduced} controls={controls} />
     </Canvas>}
+    {preferences.labels && target === "geral" && <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-1 rounded bg-background/70 p-1 backdrop-blur">{([['cidadela', 'Cidadela'], ['materias', 'Matérias'], ['arena', 'Arena'], ['revisoes', 'Memória'], ['farol', 'Farol']] as const).map(([d, label]) => <Button key={d} size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => onSelect(d)}>{label}</Button>)}</div>}
   </div>;
 }
