@@ -185,12 +185,12 @@ function Dashboard() {
     const scores = mastery.map((m) => m.last_score).filter((v): v is number => v != null);
     return buildCityState({
       level: lvl.level, xpToNext: lvl.xpToNext, streak: stats.streak,
-      skills: skillData.map((s) => ({ id: s.id, name: s.name, mastery: s.mastery, reviewed: s.reviewed, fragile: s.fragile, updatedAt: updated.get(s.id) ?? null })),
+      skills: skillData.map((s) => ({ id: s.id, name: s.name, mastery: s.mastery, reviewed: s.reviewed, fragile: s.fragile, topics: skills.find((skill) => skill.id === s.id)?.topics ?? [], updatedAt: updated.get(s.id) ?? null })),
       questionItems: acts.filter((a) => a.material === "questions").reduce((n, a) => n + a.quantity, 0),
       avgScore: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null,
       examDate: global ? null : track?.exam_date ?? null, now,
     });
-  }, [totalXp, mastery, stats.streak, skillData, acts, global, track?.exam_date, now]);
+  }, [totalXp, mastery, stats.streak, skillData, skills, acts, global, track?.exam_date, now]);
 
   if (isLoading) return <PageSkeleton />;
 
@@ -231,7 +231,7 @@ function Dashboard() {
         );
       })()}
 
-      <CityCard state={cityState} />
+      <CityCard key={`city-${userId}-${global ? "all" : trackId}`} state={cityState} storageKey={userId ? `sapiens:city:v1:${userId}:${global ? "all" : trackId}` : null} global={global} />
 
       {!global && track?.exam_date && <ExamCountdown examDate={track.exam_date} name={track.name} now={now} />}
       {!global && <TodayPlanCard />}

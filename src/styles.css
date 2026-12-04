@@ -50,6 +50,25 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* 3D materials use sRGB tokens because Three.js does not parse OKLCH. */
+[data-city-night="false"] {
+  --city-ground: #a6bb88; --city-rock: #697c78; --city-stone: #e8e4d8;
+  --city-roof: #466bb0; --city-accent: #c46b51; --city-leaf: #568853;
+  --city-water: #72b8ca; --city-window: #49595e; --city-sky: #d4e7ea;
+  --city-gold: #d9b45a; --city-fog: #d8dccf; --city-light: #fff1d6; --city-fill: #8ab7c3;
+}
+[data-city-night="true"] {
+  --city-ground: #405346; --city-rock: #313e40; --city-stone: #8caaa0;
+  --city-roof: #39775a; --city-accent: #7dff9a; --city-leaf: #427954;
+  --city-water: #244e5d; --city-window: #ffd27a; --city-sky: #121d25;
+  --city-gold: #d9b45a; --city-fog: #adbdbb; --city-light: #b0ceec; --city-fill: #85b4c5;
+}
+[data-city-look="coastal"] { --city-roof: #3f8f9e; --city-accent: #e7aa68; --city-leaf: #59978a; }
+[data-city-look="botanical"] { --city-roof: #735b90; --city-accent: #d992b1; --city-leaf: #589455; }
+.city-swatch-classic { background: var(--primary); }
+.city-swatch-coastal { background: var(--chart-2); }
+.city-swatch-botanical { background: var(--chart-4); }
+
 /* Claro — "Sapiens: A Graphic History": papel bege + azul cobalto */
 :root {
   --shadow-hover: 0 6px 18px -8px color-mix(in oklab, var(--primary) 55%, transparent);

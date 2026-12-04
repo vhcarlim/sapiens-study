@@ -31,3 +31,6 @@
 - [x] Arena: separar origem oficial/IA, votos únicos, promoção e quarentena imediata.
 - [x] Arena: modos real/IA, filtros e fontes documentais privadas com recuperação de trechos.
 - [x] Arena: selos, correção sob demanda, curadoria e testes dos fluxos.
+- [ ] Cidade: enriquecer detalhes e personalização local por pessoa/trilha.
+- [ ] Cidade: mostrar prévia de marcos futuros sem alterar progresso real.
+- [ ] Cidade: relacionar construções a matérias e ações de estudo; testar regras e experiência.
