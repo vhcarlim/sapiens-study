@@ -44,7 +44,7 @@ export function buildCityState(i: CityInput) {
   const tier = arenaTier(i.questionItems);
   return {
     citadel: { stage, name: CITADEL_STAGES[stage], level: i.level, xpToNext: i.xpToNext, nextLevelForStage: stage < 4 ? (stage + 1) * 2 + 1 : null },
-    towers: i.skills.map((s) => ({ id: s.id, name: s.name, mastery: Math.round(s.mastery), height: towerHeight(s.mastery), topic: s.topics?.[0] ?? "", needsReview: s.reviewed && (s.fragile || (s.updatedAt != null && (i.now.getTime() - new Date(s.updatedAt).getTime()) / 86400000 > STALE_REVIEW_DAYS)) })),
+    towers: i.skills.map((s) => ({ id: s.id, name: s.name, mastery: Math.round(s.mastery), height: towerHeight(s.mastery), topic: s.topics?.[0] ?? "", topics: [...(s.topics ?? [])], needsReview: s.reviewed && (s.fragile || (s.updatedAt != null && (i.now.getTime() - new Date(s.updatedAt).getTime()) / 86400000 > STALE_REVIEW_DAYS)) })),
     arena: { tier, items: i.questionItems, accuracy: i.avgScore, nextGoal: ARENA_TIER_GOALS[tier] ?? null },
     garden: { overdue, reviewed: i.skills.filter((s) => s.reviewed).length, fog: overdue > 0 },
     lighthouse: { intensity: lighthouseIntensity(i.examDate, i.now), days },
@@ -52,6 +52,18 @@ export function buildCityState(i: CityInput) {
   };
 }
 export type CityState = ReturnType<typeof buildCityState>;
+
+/** Derived from real mastery only; stages are goals, not prerequisites or topic assessments. */
+export function competencyRoadmap(s: CityState) {
+  return [...s.towers]
+    .sort((a, b) => Number(b.needsReview) - Number(a.needsReview) || a.mastery - b.mastery || a.name.localeCompare(b.name, "pt-BR"))
+    .map((tower) => ({
+      ...tower,
+      nextMilestone: tower.mastery >= 100 ? null : (Math.floor(Math.max(0, tower.mastery) / 20) + 1) * 20,
+      milestones: [20, 40, 60, 80, 100].map((goal) => ({ goal, reached: tower.mastery >= goal })),
+      action: tower.needsReview || tower.mastery >= 100 ? "review" as const : "arena" as const,
+    }));
+}
 
 export type CityDistrict = "geral" | "cidadela" | "materias" | "arena" | "revisoes" | "farol";
 export type CityPreview = "today" | "next" | "horizon";

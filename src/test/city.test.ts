@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { citadelStage, towerHeight, arenaTier, overdueCount, lighthouseIntensity, buildCityState, previewCity, cityGoals, parseCityPreferences, DEFAULT_CITY_PREFERENCES } from "@/lib/city";
+import { citadelStage, towerHeight, arenaTier, overdueCount, lighthouseIntensity, buildCityState, previewCity, cityGoals, competencyRoadmap, parseCityPreferences, DEFAULT_CITY_PREFERENCES } from "@/lib/city";
 
 describe("Cidade Sapiens", () => {
   it("nível vira 5 estágios da cidadela", () => {
@@ -76,5 +76,20 @@ describe("Cidade Sapiens", () => {
     expect(parseCityPreferences("bad-json")).toEqual(DEFAULT_CITY_PREFERENCES);
     expect(parseCityPreferences('{"style":"unknown","name":"","orbit":"yes"}')).toEqual(DEFAULT_CITY_PREFERENCES);
     expect(parseCityPreferences('{"style":"coastal","greenery":"lush","name":"Minha ilha","level":10}')).toEqual({ ...DEFAULT_CITY_PREFERENCES, style: "coastal", greenery: "lush", name: "Minha ilha" });
+  });
+  it("roteiro inclui todas as competências e prioriza retenção pendente", () => {
+    const rows = competencyRoadmap(fixture());
+    expect(rows.map((r) => r.id)).toEqual(["law", "math"]);
+    expect(rows[0]?.action).toBe("review");
+    expect(rows[1]?.topics).toEqual(["Porcentagem"]);
+  });
+  it("roteiro atualiza marcos com o domínio real sem atribuir XP ou alterar estado", () => {
+    const s = fixture(); const before = JSON.stringify(s);
+    expect(competencyRoadmap(s)[0]?.nextMilestone).toBe(60);
+    expect(competencyRoadmap(s)[0]?.milestones.map((m) => m.reached)).toEqual([true, true, false, false, false]);
+    const complete = { ...s, towers: s.towers.map((t) => ({ ...t, mastery: 100, needsReview: false })) };
+    expect(competencyRoadmap(complete).every((r) => r.nextMilestone === null && r.action === "review")).toBe(true);
+    expect(JSON.stringify(s)).toBe(before);
+    expect(competencyRoadmap({ ...s, towers: [] })).toEqual([]);
   });
 });

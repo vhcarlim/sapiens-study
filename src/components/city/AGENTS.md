@@ -1,5 +1,6 @@
 - City visuals read pure progression rules from the progression public port; previews never persist or award XP, so hypothetical architecture cannot affect study records.
 - Cosmetic preferences use browser-local, user-and-track-scoped keys; global panorama has no study actions, so contexts never mix.
+- Competency roadmaps derive all milestones and priorities from real CityState, never preview state; topics are navigation targets, not inferred assessments.
 - Kenney CC0 houses/fountain use validated project asset pointers; clone and normalize each GLB, keeping ground/lights outside Suspense to avoid blank scenes.
 - Three.js sRGB material colors live in global CSS city tokens; generated grayscale surface maps only modulate those tokens.
 - data-scene-ready is set after the first loaded-scenery frame; use the bundled 3d-game verify harness with an authenticated session to validate the dashboard.

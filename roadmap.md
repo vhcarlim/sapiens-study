@@ -34,3 +34,5 @@
 - [x] Cidade: enriquecer detalhes e personalização local por pessoa/trilha.
 - [x] Cidade: mostrar prévia de marcos futuros sem alterar progresso real.
 - [x] Cidade: relacionar construções a matérias e ações de estudo; testes de regras e fluxo autenticado em conta de teste, computador/celular.
+- [ ] Cidade: roteiro por competências com marcos de domínio, tópicos e ações de estudo.
+- [ ] Cidade: validar prioridades, atualização pelo progresso e navegação do roteiro.

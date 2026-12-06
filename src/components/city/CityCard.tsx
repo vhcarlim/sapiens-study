@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CompetencyRoadmap } from "./CompetencyRoadmap";
 import { CITADEL_STAGES, DEFAULT_CITY_PREFERENCES, cityGoals, parseCityPreferences, previewCity, type CityGoal, type CityPreferences, type CityPreview, type CityState, type CityDistrict } from "@/lib/contexts/progression";
 
 const CityCanvas = lazy(() => import("./CityCanvas"));
@@ -143,6 +144,7 @@ export function CityCard({ state, storageKey, global = false }: { state: CitySta
         {!shownGoals.length && <p className="py-3 text-sm text-muted-foreground">{target === "farol" ? "O brilho acompanha a data da prova; estudar não muda a contagem." : "Este distrito alcançou seus marcos atuais. Continue consolidando o conhecimento."}</p>}
       </div>}
       {target === "cidadela" && <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Etapas da cidadela">{CITADEL_STAGES.map((name, i) => <li key={name} className={`border-t-2 pt-2 text-sm ${i <= state.citadel.stage ? "border-track-accent" : "border-border text-muted-foreground"}`}><span className="block font-mono text-xs">NÍVEL {i * 2 + 1}{i === state.citadel.stage ? " · ATUAL" : ""}</span>{name}</li>)}</ol>}
+      {!global && <CompetencyRoadmap state={state} onPreview={(id) => { setTowerId(id); setTarget("materias"); setMode("next"); box.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" }); }} />}
       {mode !== "today" && <div className="mt-4 flex items-start justify-between gap-3 border-t border-border pt-3"><p className="text-sm text-muted-foreground">Prévia dos marcos, não previsão de prazo: o domínio depende das revisões; questões contam após encerrar e registrar a sessão.</p><Button variant="ghost" size="icon" title="Voltar ao progresso real" aria-label="Voltar ao progresso real" onClick={() => setMode("today")}><X className="size-4" /></Button></div>}
     </div>}
   </section>;
