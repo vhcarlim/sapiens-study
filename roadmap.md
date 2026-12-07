@@ -36,3 +36,4 @@
 - [x] Cidade: relacionar construções a matérias e ações de estudo; testes de regras e fluxo autenticado em conta de teste, computador/celular.
 - [x] Cidade: roteiro por competências com marcos de domínio, tópicos e ações de estudo.
 - [x] Cidade: validar prioridades e atualização com testes; navegação, filtros, prévia e celular verificados em conta de teste.
+- [x] Competências: roadmap em árvore (blocos → matérias → tópicos) com status e atalho para a Arena.

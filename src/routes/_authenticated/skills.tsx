@@ -1,5 +1,5 @@
 import { useTrack } from "@/lib/tracks";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,9 +15,12 @@ import { skillProgressWithShared, type SkillProgress } from "@/lib/gamification"
 import { AnimatedNumber, NeonProgress } from "@/components/Gamification";
 import { SyllabusImportDialog } from "@/components/SyllabusImportDialog";
 import { ExamBlocksPanel, SkillRuleEditor } from "@/components/ExamRules";
+import { SkillRoadmapTree } from "@/components/SkillRoadmapTree";
+import { buildSkillRoadmap } from "@/lib/skill-roadmap";
 import { computeExamWeights, examBlocksQuery, skillRulesQuery, type ExamBlock, type SkillExamWeight, type SkillRule } from "@/lib/exam-rules";
 
 export const Route = createFileRoute("/_authenticated/skills")({
+  validateSearch: (search: Record<string, unknown>): { view?: "tree" } => (search["view"] === "tree" ? { view: "tree" } : {}),
   head: () => ({ meta: [{ title: "Competências — Sapiens Study" }, { name: "description", content: "Organize as competências específicas da sua trilha de estudos." }, { property: "og:title", content: "Competências — Sapiens Study" }, { property: "og:description", content: "Organize as competências específicas da sua trilha de estudos." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: SkillsPage,
 });
@@ -36,6 +39,9 @@ function SkillsPage() {
   const { data: blocks = [] } = useQuery(examBlocksQuery(trackId));
   const { data: rules = [] } = useQuery(skillRulesQuery(trackId));
   const weights = computeExamWeights(skills.map((s) => s.id), blocks, rules);
+  const { view } = Route.useSearch();
+  const tree = view === "tree";
+  const roadmap = tree ? buildSkillRoadmap({ skills, blocks, rules, activities, mastery }) : [];
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [color, setColor] = useState("#a3e635");
@@ -61,6 +67,11 @@ function SkillsPage() {
         </div>
         {trackId && <SyllabusImportDialog trackId={trackId} skills={skills} />}
       </div>
+      <div className="inline-flex rounded-lg border border-border p-1" role="group" aria-label="Visualização">
+        <Button asChild size="sm" variant={tree ? "ghost" : "secondary"} aria-pressed={!tree}><Link to="/skills" search={{}}>Lista</Link></Button>
+        <Button asChild size="sm" variant={tree ? "secondary" : "ghost"} aria-pressed={tree}><Link to="/skills" search={{ view: "tree" }}>Árvore</Link></Button>
+      </div>
+      {tree ? <SkillRoadmapTree blocks={roadmap} /> : <>
       {trackId && <ExamBlocksPanel trackId={trackId} blocks={blocks} weights={weights} skills={skills} rules={rules} />}
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {skills.map((s) => (
@@ -73,6 +84,7 @@ function SkillsPage() {
         <label className="flex items-center gap-2 text-sm text-muted-foreground"><Switch checked={shared} onCheckedChange={setShared} /> Compartilhada entre trilhas</label>
         <Button type="submit">Adicionar</Button>
       </form>
+      </>}
     </div>
   );
 }

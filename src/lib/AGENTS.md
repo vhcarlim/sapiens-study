@@ -1,0 +1,1 @@
+- Skill roadmap tree is derived (blocks, rules, topics, approved activities); nothing persisted.
