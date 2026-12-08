@@ -2,3 +2,5 @@
 export * from "@/lib/gamification";
 export * from "@/lib/engagement";
 export * from "@/lib/city";
+
+export * from "@/lib/retrospective";

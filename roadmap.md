@@ -37,3 +37,6 @@
 - [x] Cidade: roteiro por competências com marcos de domínio, tópicos e ações de estudo.
 - [x] Cidade: validar prioridades e atualização com testes; navegação, filtros, prévia e celular verificados em conta de teste.
 - [x] Competências: roadmap em árvore (blocos → matérias → tópicos) com status e atalho para a Arena.
+- [ ] Retrospectiva: totais reais mensais/anuais por trilha ou visão global, com períodos parciais.
+- [ ] Retrospectiva: acesso no Painel, apresentação manual e cartão PNG sem dados pessoais.
+- [ ] Retrospectiva: validar regras, interface e download.

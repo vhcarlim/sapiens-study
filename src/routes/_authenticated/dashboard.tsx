@@ -50,6 +50,7 @@ import { pastExamsQuery } from "@/lib/past-exams";
 import { SkillMasteryViews } from "@/components/SkillMasteryViews";
 import { CityCard } from "@/components/city/CityCard";
 import { buildCityState } from "@/lib/contexts/progression";
+import { Retrospective } from "@/components/Retrospective";
 import { TodayPlanCard } from "@/components/StudyPlanCard";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -196,20 +197,23 @@ function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div><p className="font-mono text-sm text-track-accent">// {format(studyCalendarDate(now), "EEEE, dd 'de' MMMM", { locale: ptBR })}</p>
         <h1 className="mt-1 text-3xl font-bold">{global ? "Visão global" : track?.name}</h1>
         {global && <p className="mt-1 text-sm text-muted-foreground">Todas as trilhas somadas · competências com o mesmo nome são unificadas</p>}</div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-start gap-2 sm:items-end">
           <div className="flex items-center gap-2">
             <Seg value={scope} onChange={setScope} opts={[["track", "Esta trilha"], ["all", "Todas as trilhas"]]} />
             {userId && <SoundToggle userId={userId} trackId={trackId} />}
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+          <Retrospective userId={userId} trackId={global ? null : trackId} scopeName={global ? "Todas as trilhas" : track?.name ?? "Esta trilha"} now={now} />
           <span title={trackId ? "Registro rápido (Ctrl + K)" : "Selecione uma trilha específica para registrar atividades"}>
             <Button size="sm" disabled={!trackId} onClick={openQuickLog}>
               <Plus className="size-4" /> Registrar atividade <span className="kbd-cap ml-1">Ctrl K</span>
             </Button>
           </span>
+          </div>
         </div>
       </div>
 
