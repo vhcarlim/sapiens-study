@@ -42,7 +42,9 @@ function RecapContent({ userId, trackId, now }: { userId: string; trackId: strin
     <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-muted/40 p-3">
       <Tabs value={kind} onValueChange={v => { setKind(v); reset(); }}><TabsList aria-label="Tipo de retrospectiva"><TabsTrigger value="month">Mensal</TabsTrigger><TabsTrigger value="year">Anual</TabsTrigger></TabsList></Tabs>
       <label className="min-w-24 text-xs text-muted-foreground">Ano
-        <input aria-label="Ano da retrospectiva" type="number" min={2000} max={Number(today.slice(0, 4))} value={year} onChange={e => { const value = e.target.valueAsNumber; if (Number.isFinite(value)) setYear(value); reset(); }} onBlur={() => setYear(period.year)} className="mt-1 block w-24 rounded-md border bg-background px-3 py-2 text-sm text-foreground" />
+        <select aria-label="Ano da retrospectiva" value={year} onChange={e => { setYear(Number(e.target.value)); reset(); }} className="mt-1 block w-24 rounded-md border bg-background px-3 py-2 text-sm text-foreground">
+          {Array.from({ length: Number(today.slice(0, 4)) - 1999 }, (_, i) => Number(today.slice(0, 4)) - i).map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
       </label>
       {kind === 'month' && <label className="min-w-32 flex-1 text-xs text-muted-foreground">Mês
         <select aria-label="Mês da retrospectiva" value={period.month ?? month} onChange={e => { setMonth(Number(e.target.value)); reset(); }} className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground">
@@ -118,7 +120,7 @@ function RecapExport({ recap, period }: { recap: Recap; period: RecapPeriod }) {
     for (const r of [160, 200, 240]) { ctx.beginPath(); ctx.arc(1020, 50, r, 0, Math.PI * 2); ctx.stroke(); }
     ctx.fillStyle = styles.getPropertyValue('--primary').trim(); ctx.font = '24px monospace'; ctx.fillText('SAPIENS STUDY / RETROSPECTIVA', 70, 105);
     ctx.fillStyle = styles.getPropertyValue('--foreground').trim(); ctx.font = 'bold 60px Georgia'; ctx.fillText('O seu esforço', 70, 225); ctx.fillText('merece ser celebrado.', 70, 300);
-    ctx.font = '30px sans-serif'; ctx.fillText(`${period.label}${period.partial ? ' · parcial' : ''}`, 70, 370);
+    ctx.font = '30px sans-serif'; ctx.fillText(`${period.label}${period.partial ? ` · até ${period.until.split('-').reverse().join('/')}` : ''}`, 70, 370);
     const metrics = [[fmtMinutes(recap.minutes), 'TEMPO DEDICADO'], [number(recap.questions), 'QUESTÕES REGISTRADAS'], [number(recap.days), 'DIAS DE DEDICAÇÃO'], [number(recap.xp), 'XP CONQUISTADO']];
     metrics.forEach(([value, label], i) => { const x = i % 2 === 0 ? 70 : 565, y = i < 2 ? 560 : 780; ctx.fillStyle = styles.getPropertyValue('--primary').trim(); ctx.font = 'bold 64px monospace'; ctx.fillText(value ?? '', x, y, 450); ctx.fillStyle = styles.getPropertyValue('--foreground').trim(); ctx.font = '21px sans-serif'; ctx.fillText(label ?? '', x, y + 52); });
     ctx.font = '28px sans-serif'; ctx.fillText(`Melhor sequência: ${recap.longestStreak} dias`, 70, 990); ctx.fillText(`${recap.reviews} revisões · ${recap.summaries} resumos`, 70, 1040);
