@@ -16,7 +16,7 @@ import {
   type GuideAnswers,
   type MethodLevel,
 } from "@/lib/active-study-guide";
-import { answersFromProfile, interviewInput, learningProfileQuery, saveLearningProfile, type LearningProfile } from "@/lib/learning-profile";
+import { answersFromProfile, interviewInput, learningProfileInput, learningProfileQuery, saveLearningProfile, shouldOfferFirstInterview, type LearningProfile } from "@/lib/learning-profile";
 
 type Props = {
   userId: string;
@@ -42,14 +42,7 @@ export function LearningInterview({ userId, profile, firstRun = false, onClose, 
     if (!firstRun || busy) return;
     setBusy(true);
     try {
-      await saveLearningProfile(userId, {
-        interview_status: "skipped",
-        experience: profile?.experience ?? null,
-        active_recall: profile?.active_recall ?? null,
-        spaced_review: profile?.spaced_review ?? null,
-        challenges: profile?.challenges ?? [],
-        completed_lessons: profile?.completed_lessons ?? [],
-      });
+      await saveLearningProfile(userId, { ...learningProfileInput(profile), interview_status: "skipped" });
       await qc.invalidateQueries({ queryKey: ["learning-profile", userId] });
       onClose();
     } catch {
@@ -149,6 +142,6 @@ function InterviewSummary({ answers }: { answers: GuideAnswers }) {
 export function LearningOnboardingGate({ userId }: { userId: string }) {
   const profile = useQuery(learningProfileQuery(userId));
   const [closed, setClosed] = useState(false);
-  if (closed || profile.isPending || profile.isError || profile.data) return null;
+  if (!shouldOfferFirstInterview(profile.data, closed)) return null;
   return <LearningInterview userId={userId} profile={null} firstRun onClose={() => setClosed(true)} />;
 }

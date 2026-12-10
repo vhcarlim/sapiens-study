@@ -1,11 +1,15 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { EXPERIENCE_OPTIONS, isChallenge, type GuideAnswers, type MethodLevel } from "@/lib/active-study-guide";
 
 export type LearningProfile = Tables<"learning_profiles">;
 export type LearningProfileInput = Omit<TablesInsert<"learning_profiles">, "user_id" | "created_at" | "updated_at">;
-export type LearningProfilePatch = Omit<TablesUpdate<"learning_profiles">, "user_id" | "created_at" | "updated_at">;
+
+/** Undefined means loading/error; null is a new account without an interview row. */
+export function shouldOfferFirstInterview(profile: LearningProfile | null | undefined, closed: boolean) {
+  return !closed && profile === null;
+}
 
 export function answersFromProfile(profile: LearningProfile | null): GuideAnswers {
   const experience = EXPERIENCE_OPTIONS.find((option) => option.value === profile?.experience)?.value ?? null;
@@ -52,12 +56,6 @@ export const learningProfileQuery = (userId: string) => queryOptions({
 
 export async function saveLearningProfile(userId: string, input: LearningProfileInput) {
   const { data, error } = await supabase.from("learning_profiles").upsert({ ...input, user_id: userId, updated_at: new Date().toISOString() }).select().single();
-  if (error) throw error;
-  return data;
-}
-
-export async function patchLearningProfile(userId: string, patch: LearningProfilePatch) {
-  const { data, error } = await supabase.from("learning_profiles").update({ ...patch, updated_at: new Date().toISOString() }).eq("user_id", userId).select().single();
   if (error) throw error;
   return data;
 }

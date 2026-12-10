@@ -14,7 +14,7 @@ import { LearningInterview } from "@/components/LearningInterview";
 import { learningProfileQuery } from "@/lib/learning-profile";
 
 function Row({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
-  return <div className="flex items-center justify-between gap-4 border-b py-4 last:border-0">
+  return <div className="flex flex-wrap items-center justify-between gap-4 border-b py-4 last:border-0">
     <div><Label className="text-sm font-medium">{title}</Label><p className="mt-1 text-xs text-muted-foreground">{desc}</p></div>
     {children}
   </div>;

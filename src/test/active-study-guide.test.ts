@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_ANSWERS, recommendLessons, recommendedLessons, type GuideAnswers } from "@/lib/active-study-guide";
-import { interviewInput, learningProfileInput, type LearningProfile } from "@/lib/learning-profile";
+import { interviewInput, learningProfileInput, shouldOfferFirstInterview, type LearningProfile } from "@/lib/learning-profile";
 
 const answers = (patch: Partial<GuideAnswers>): GuideAnswers => ({ ...EMPTY_ANSWERS, ...patch });
 
@@ -43,5 +43,20 @@ describe("guia de estudo ativo", () => {
     expect(input.active_recall).toBeNull();
     expect(input.spaced_review).toBeNull();
     expect(input.challenges).toEqual([]);
+  });
+
+  it("oferece a entrevista apenas a uma conta nova que ainda não fechou o diálogo", () => {
+    expect(shouldOfferFirstInterview(null, false)).toBe(true);
+    expect(shouldOfferFirstInterview(null, true)).toBe(false);
+    expect(shouldOfferFirstInterview(undefined, false)).toBe(false);
+    expect(shouldOfferFirstInterview({ interview_status: "skipped" } as LearningProfile, false)).toBe(false);
+    expect(shouldOfferFirstInterview({ interview_status: "completed" } as LearningProfile, false)).toBe(false);
+  });
+
+  it("pular preserva eventual progresso e nunca exige respostas", () => {
+    const input = { ...learningProfileInput({ completed_lessons: ["study-cycle"] } as LearningProfile), interview_status: "skipped" };
+    expect(input.completed_lessons).toEqual(["study-cycle"]);
+    expect(input.experience).toBeNull();
+    expect(input.interview_status).toBe("skipped");
   });
 });
