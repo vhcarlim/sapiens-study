@@ -19,6 +19,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { QUICK_LOG_EVENT } from "@/lib/quick-log";
+import { LearningOnboardingGate } from "@/components/LearningInterview";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -46,7 +47,7 @@ const linkCls = "flex items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.
 
 function Layout() {
   const { user } = Route.useRouteContext();
-  return <TrackProvider userId={user.id}><TrackLayout /></TrackProvider>;
+  return <TrackProvider userId={user.id}><LearningOnboardingGate userId={user.id} /><TrackLayout /></TrackProvider>;
 }
 
 function TrackLayout() {

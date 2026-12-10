@@ -98,12 +98,12 @@ ${question ? "Crie UMA pergunta nova, situacional, desafiadora e curta, baseada 
           const assistant = complete.at(-1);
           if (!assistant?.parts.some(p => p.type === "text" && p.text.trim())) throw new Error("A IA não retornou uma resposta. Nenhum progresso foi alterado.");
           if (question) {
-            const { error: saveError } = await admin.from("review_threads").update({ messages: complete as unknown as Json, question_open: true, round_id: crypto.randomUUID(), busy_until: null }).eq("id", thread.id).eq("user_id", userId);
+            const { error: saveError } = await admin.from("review_threads").update({ messages: complete as unknown as Json[], question_open: true, round_id: crypto.randomUUID(), busy_until: null }).eq("id", thread.id).eq("user_id", userId);
             if (saveError) throw new Error("Não foi possível salvar a pergunta.");
           } else {
             if (!evaluation || !thread.round_id) throw new Error("A avaliação não foi concluída. Nenhum progresso foi alterado.");
             const feedback = `**O que acertou:** ${evaluation.correct}\n\n**O que faltou:** ${evaluation.missing}\n\n${evaluation.feedback}`;
-            const { error: saveError } = await admin.rpc("finish_active_review", { p_thread: thread.id, p_user: userId, p_round: thread.round_id, p_score: evaluation.score, p_feedback: feedback, p_messages: complete as unknown as Json });
+            const { error: saveError } = await admin.rpc("finish_active_review", { p_thread: thread.id, p_user: userId, p_round: thread.round_id, p_score: evaluation.score, p_feedback: feedback, p_messages: complete as unknown as Json[] });
             if (saveError) throw new Error("Não foi possível salvar a avaliação. Sua revisão não foi contabilizada.");
           }
         } catch (e) { await release?.(); throw e; }

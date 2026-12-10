@@ -20,6 +20,7 @@ import { Route as AuthenticatedArenaRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBancoRouteImport } from './routes/_authenticated/banco'
 import { Route as AuthenticatedCadernoRouteImport } from './routes/_authenticated/caderno'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedGuiaRouteImport } from './routes/_authenticated/guia'
 import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedProvasRouteImport } from './routes/_authenticated/provas'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
@@ -85,6 +86,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGuiaRoute = AuthenticatedGuiaRouteImport.update({
+  id: '/guia',
+  path: '/guia',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPlanoRoute = AuthenticatedPlanoRouteImport.update({
   id: '/plano',
   path: '/plano',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/banco': typeof AuthenticatedBancoRoute
   '/caderno': typeof AuthenticatedCadernoRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/guia': typeof AuthenticatedGuiaRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/provas': typeof AuthenticatedProvasRoute
   '/review': typeof AuthenticatedReviewRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/banco': typeof AuthenticatedBancoRoute
   '/caderno': typeof AuthenticatedCadernoRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/guia': typeof AuthenticatedGuiaRoute
   '/plano': typeof AuthenticatedPlanoRoute
   '/provas': typeof AuthenticatedProvasRoute
   '/review': typeof AuthenticatedReviewRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/_authenticated/banco': typeof AuthenticatedBancoRoute
   '/_authenticated/caderno': typeof AuthenticatedCadernoRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/guia': typeof AuthenticatedGuiaRoute
   '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/provas': typeof AuthenticatedProvasRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/banco'
     | '/caderno'
     | '/dashboard'
+    | '/guia'
     | '/plano'
     | '/provas'
     | '/review'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/banco'
     | '/caderno'
     | '/dashboard'
+    | '/guia'
     | '/plano'
     | '/provas'
     | '/review'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/_authenticated/banco'
     | '/_authenticated/caderno'
     | '/_authenticated/dashboard'
+    | '/_authenticated/guia'
     | '/_authenticated/plano'
     | '/_authenticated/provas'
     | '/_authenticated/review'
@@ -355,6 +367,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/guia': {
+      id: '/_authenticated/guia'
+      path: '/guia'
+      fullPath: '/guia'
+      preLoaderRoute: typeof AuthenticatedGuiaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/plano': {
       id: '/_authenticated/plano'
       path: '/plano'
@@ -427,6 +446,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBancoRoute: typeof AuthenticatedBancoRoute
   AuthenticatedCadernoRoute: typeof AuthenticatedCadernoRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedGuiaRoute: typeof AuthenticatedGuiaRoute
   AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedProvasRoute: typeof AuthenticatedProvasRoute
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
@@ -441,6 +461,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBancoRoute: AuthenticatedBancoRoute,
   AuthenticatedCadernoRoute: AuthenticatedCadernoRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedGuiaRoute: AuthenticatedGuiaRoute,
   AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedProvasRoute: AuthenticatedProvasRoute,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,

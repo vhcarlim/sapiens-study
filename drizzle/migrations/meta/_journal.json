@@ -218,6 +218,13 @@
       "when": 1795573807342,
       "tag": "0030_feedback_counts_only",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796861037645,
+      "tag": "0031_learning_profiles_and_active_study_guide",
+      "breakpoints": true
     }
   ]
 }

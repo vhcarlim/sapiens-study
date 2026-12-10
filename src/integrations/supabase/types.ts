@@ -36,6 +36,7 @@ export type Database = {
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -101,6 +102,7 @@ export type Database = {
           skill_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           skill_id: string
@@ -134,6 +136,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           plan?: string
           updated_at?: string
@@ -155,6 +158,7 @@ export type Database = {
           study_model: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           document_effort?: string
           document_model?: string
@@ -190,6 +194,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           byok?: boolean
           cached_input_tokens?: number | null
@@ -236,6 +241,7 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           angle?: string | null
           created_at?: string
@@ -262,19 +268,20 @@ export type Database = {
       }
       import_snapshots: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           source_id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           source_id: string
           updated_at?: string
           user_id?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           source_id?: string
           updated_at?: string
           user_id?: string
@@ -289,11 +296,48 @@ export type Database = {
           },
         ]
       }
+      learning_profiles: {
+        Row: {
+          active_recall: number | null
+          challenges: string[]
+          completed_lessons: string[]
+          created_at: string
+          experience: string | null
+          interview_status: string
+          spaced_review: number | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_recall?: number | null
+          challenges?: string[]
+          completed_lessons?: string[]
+          created_at?: string
+          experience?: string | null
+          interview_status: string
+          spaced_review?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          active_recall?: number | null
+          challenges?: string[]
+          completed_lessons?: string[]
+          created_at?: string
+          experience?: string | null
+          interview_status?: string
+          spaced_review?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       past_exams: {
         Row: {
           created_at: string
           id: string
-          questions: Json
+          questions: NonNullable<Json>
           score_correct: number | null
           score_total: number | null
           taken_at: string | null
@@ -301,10 +345,11 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          questions?: Json
+          questions?: NonNullable<Json>
           score_correct?: number | null
           score_total?: number | null
           taken_at?: string | null
@@ -315,7 +360,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          questions?: Json
+          questions?: NonNullable<Json>
           score_correct?: number | null
           score_total?: number | null
           taken_at?: string | null
@@ -340,6 +385,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           display_name?: string | null
@@ -362,12 +408,12 @@ export type Database = {
           document_name: string
           exam_year: number | null
           fingerprint: string
-          grounding_chunks: Json
+          grounding_chunks: NonNullable<Json>
           grounding_type: string
           id: string
           likes_count: number
           origin_label: string
-          payload: Json
+          payload: NonNullable<Json>
           quarantined: boolean
           report_count: number
           reports_count: number
@@ -377,6 +423,7 @@ export type Database = {
           subject_key: string
           topic_key: string
         }
+        ComputedFields: never
         Insert: {
           board_key: string
           created_at?: string
@@ -384,12 +431,12 @@ export type Database = {
           document_name?: string
           exam_year?: number | null
           fingerprint?: string
-          grounding_chunks?: Json
+          grounding_chunks?: NonNullable<Json>
           grounding_type?: string
           id?: string
           likes_count?: number
           origin_label?: string
-          payload: Json
+          payload: NonNullable<Json>
           quarantined?: boolean
           report_count?: number
           reports_count?: number
@@ -406,12 +453,12 @@ export type Database = {
           document_name?: string
           exam_year?: number | null
           fingerprint?: string
-          grounding_chunks?: Json
+          grounding_chunks?: NonNullable<Json>
           grounding_type?: string
           id?: string
           likes_count?: number
           origin_label?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           quarantined?: boolean
           report_count?: number
           reports_count?: number
@@ -429,6 +476,7 @@ export type Database = {
           question_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           question_id: string
@@ -459,6 +507,7 @@ export type Database = {
           user_id: string
           vote: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -495,6 +544,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -526,6 +576,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           denied?: boolean
           reason?: string | null
@@ -554,6 +605,7 @@ export type Database = {
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           created_at?: string
@@ -611,7 +663,7 @@ export type Database = {
           id: string
           interval_days: number
           last_score: number | null
-          messages: Json
+          messages: NonNullable<Json>
           next_review_at: string
           question_open: boolean
           round_id: string | null
@@ -619,13 +671,14 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           busy_until?: string | null
           id?: string
           interval_days?: number
           last_score?: number | null
-          messages?: Json
+          messages?: NonNullable<Json>
           next_review_at?: string
           question_open?: boolean
           round_id?: string | null
@@ -639,7 +692,7 @@ export type Database = {
           id?: string
           interval_days?: number
           last_score?: number | null
-          messages?: Json
+          messages?: NonNullable<Json>
           next_review_at?: string
           question_open?: boolean
           round_id?: string | null
@@ -675,6 +728,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           last_score?: number | null
           mastery?: number
@@ -723,6 +777,7 @@ export type Database = {
           track_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -763,6 +818,7 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -812,6 +868,7 @@ export type Database = {
           user_id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           color?: string
@@ -857,6 +914,7 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cost?: number
           id?: string
@@ -898,6 +956,7 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string | null
@@ -945,7 +1004,7 @@ export type Database = {
       }
       study_plan_overrides: {
         Row: {
-          day_adjust: Json
+          day_adjust: NonNullable<Json>
           id: string
           pinned: string[]
           skipped: string[]
@@ -954,8 +1013,9 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
-          day_adjust?: Json
+          day_adjust?: NonNullable<Json>
           id?: string
           pinned?: string[]
           skipped?: string[]
@@ -965,7 +1025,7 @@ export type Database = {
           week_start: string
         }
         Update: {
-          day_adjust?: Json
+          day_adjust?: NonNullable<Json>
           id?: string
           pinned?: string[]
           skipped?: string[]
@@ -992,6 +1052,7 @@ export type Database = {
           user_id: string
           weekly_minutes: number[]
         }
+        ComputedFields: never
         Insert: {
           block_minutes?: number
           track_id: string
@@ -1028,6 +1089,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           color?: string
@@ -1063,6 +1125,7 @@ export type Database = {
           user_id: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1104,6 +1167,7 @@ export type Database = {
           user_id: string
           weight: number | null
         }
+        ComputedFields: never
         Insert: {
           block_id?: string | null
           difficulty?: number
@@ -1157,6 +1221,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           key_cipher: string
           key_iv: string
@@ -1181,6 +1246,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1198,8 +1264,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      ai_monthly_usage: { Args: never; Returns: Json }
-      ai_quota_status: { Args: never; Returns: Json }
+      ai_monthly_usage: { Args: Record<PropertyKey, never>; Returns: Json }
+      ai_quota_status: { Args: Record<PropertyKey, never>; Returns: Json }
       claim_active_review: {
         Args: { p_thread: string; p_user: string }
         Returns: boolean

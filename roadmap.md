@@ -40,3 +40,6 @@
 - [x] Retrospectiva: totais reais mensais/anuais por trilha ou visão global, com períodos parciais.
 - [x] Retrospectiva: acesso no Painel, apresentação manual e cartão PNG sem dados pessoais.
 - [x] Retrospectiva: validar regras, interface e download.
+- [ ] Entrevista inicial guiada, pulável e refazível, sem consumo de IA.
+- [ ] Guia de estudo ativo personalizado com mini-aulas, exercícios e lições concluídas.
+- [ ] Validar primeiro acesso, configurações, isolamento dos dados e acessibilidade.
