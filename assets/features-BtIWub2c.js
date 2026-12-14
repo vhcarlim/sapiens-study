@@ -1,0 +1,1 @@
+var e={arena:!1,questionBank:!1,reviewChat:!1,examAI:!1,planComments:!1,summaryAI:!1,pasteImportAI:!1,aiSettings:!1,documentMaterials:!1,syllabusUrlImport:!1};export{e as t};
