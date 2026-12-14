@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Award, ArrowRight, CalendarClock, ShieldCheck, Swords, Trophy, Volume2, VolumeX } from "lucide-react";
@@ -24,7 +25,7 @@ export function PriorityMission({ trackId, activities, now }: { trackId: string;
   const minutes = next ? Math.max(1,Math.ceil((new Date(next.next_review_at).getTime()-now.getTime())/60000)) : 0;
   return <section aria-label="Missão prioritária" className="flex flex-wrap items-center justify-between gap-5 border-l-2 border-track-accent bg-secondary/40 px-5 py-5">
     <div className="flex min-w-0 flex-1 items-start gap-4"><Swords className="mt-1 size-7 shrink-0 text-track-accent" /><div className="min-w-0"><p className="font-mono text-xs text-track-accent">MISSÃO PRIORITÁRIA</p><h2 className="mt-1 text-lg font-semibold">{error ? "Revisões indisponíveis no momento" : first ? `${ready.length} arguição${ready.length>1 ? "ões" : ""} pronta${ready.length>1 ? "s" : ""} para praticar` : "Seu domínio está em dia"}</h2><p className="mt-1 break-words text-sm text-muted-foreground">{first ? names : next ? `Próxima missão em ${Math.floor(minutes/60)}h ${minutes%60}min · ${new Date(next.next_review_at).toLocaleDateString("pt-BR", { timeZone: STUDY_TIME_ZONE })}` : "Nenhuma arguição pendente"}</p></div></div>
-    {first ? <Button asChild><Link to="/arguicao/$threadId" params={{ threadId: first.id }}>{first.question_open ? "Continuar arguição" : "Defender meu domínio"}<ArrowRight className="size-4" /></Link></Button> : <Button variant="outline" asChild><Link to="/review">Ver revisões<ArrowRight className="size-4" /></Link></Button>}
+    {first && FEATURES.reviewChat ? <Button asChild><Link to="/arguicao/$threadId" params={{ threadId: first.id }}>{first.question_open ? "Continuar arguição" : "Defender meu domínio"}<ArrowRight className="size-4" /></Link></Button> : <Button variant="outline" asChild><Link to="/review">Ver revisões<ArrowRight className="size-4" /></Link></Button>}
   </section>;
 }
 

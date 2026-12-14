@@ -1,3 +1,5 @@
+import { FEATURES } from "@/lib/features";
+import { StudyLink, studyLabel } from "@/components/StudyLink";
 import { PageSkeleton } from "@/components/PageTransition";
 import { useTrack } from "@/lib/tracks";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -241,7 +243,7 @@ function Dashboard() {
       {!global && <TodayPlanCard />}
       {!global && userId && <DailyQuest key={`daily-${trackId}`} xp={todayXp} streak={stats.streak} now={now} storageKey={`sapiens:goal:${userId}:${trackId}`} />}
       {!global && <ArenaSuggestion trackId={trackId} skills={trackSkills.data ?? []} activities={acts} mastery={trackMastery.data ?? []} />}
-      {!global && <PriorityMission trackId={trackId} activities={acts} now={now} />}
+      {!global && FEATURES.reviewChat && <PriorityMission trackId={trackId} activities={acts} now={now} />}
       {!global && <StreakProtection trackId={trackId} activities={acts} results={reviewResults} now={now} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Flame} label="XP conquistado" value={`${totalXp.toLocaleString("pt-BR")} XP`} accent />
@@ -460,7 +462,7 @@ function ArenaSuggestion({ trackId, skills, activities, mastery }: { trackId: st
   if (!rec) return null;
   return <section aria-label="Estudo recomendado" onPointerMove={spotlight} className="surface-pro aura-accent flex flex-wrap items-center justify-between gap-5 rounded-xl border border-track-accent/40 px-5 py-5">
     <div className="flex min-w-0 flex-1 items-start gap-4"><Swords className="mt-1 size-7 shrink-0 text-track-accent" /><div className="min-w-0"><p className="flex items-center gap-2 font-mono text-xs text-track-accent"><span className="pulse-dot size-1.5 rounded-full bg-track-accent" />HOJE RECOMENDAMOS</p><h2 className="mt-1 text-lg font-semibold">{rec.skillName}</h2><p className="mt-1 break-words text-sm text-muted-foreground">{rec.topic}</p><p className="mt-2 font-mono text-[0.6875rem] text-muted-foreground">{rec.why.join(" · ")}</p></div></div>
-    <div className="flex gap-2"><Button variant="outline" asChild><Link to="/arena">Escolher outro</Link></Button><Button asChild className="cta-beam"><Link to="/arena" search={{ skill: rec.skillId, topic: rec.topic }}>Estudar na Arena</Link></Button></div>
+    <div className="flex gap-2">{FEATURES.arena && <Button variant="outline" asChild><Link to="/arena">Escolher outro</Link></Button>}<Button asChild className="cta-beam"><StudyLink skill={rec.skillId} topic={rec.topic}>{studyLabel("Estudar na Arena")}</StudyLink></Button></div>
   </section>;
 }
 

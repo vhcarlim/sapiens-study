@@ -1,1 +1,8 @@
 project_id = "fvqoppolguxkjfojqmvk"
+
+# As funções checam a sessão do usuário por conta própria (supabase.auth.getUser).
+[functions.extract-syllabus]
+verify_jwt = false
+
+[functions.sync-source]
+verify_jwt = false

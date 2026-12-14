@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
-import { extractSyllabus, type SyllabusSubject, type SyllabusLaw } from "@/lib/syllabus.functions";
+import type { SyllabusSubject, SyllabusLaw } from "@/lib/syllabus.functions";
+import { callEdge } from "@/lib/edge";
+import { FEATURES } from "@/lib/features";
 import { mergeTopics } from "@/lib/syllabus";
 import { importDocumentFromUrl } from "@/lib/documents.functions";
 import { selectSyllabusPages } from "@/lib/syllabus-pages";
@@ -31,7 +33,6 @@ function toBase64(file: File) {
 
 export function SyllabusImportDialog({ trackId, skills }: { trackId: string; skills: Skill[] }) {
   const qc = useQueryClient();
-  const extract = useServerFn(extractSyllabus);
   const fromUrl = useServerFn(importDocumentFromUrl);
   const [laws, setLaws] = useState<(SyllabusLaw & { on: boolean })[]>([]);
   const [open, setOpen] = useState(false);
@@ -71,7 +72,7 @@ export function SyllabusImportDialog({ trackId, skills }: { trackId: string; ski
       if (text.trim()) parts.push(text.trim());
       if (parts.length) payload.text = parts.join("\n\n");
       if (!payload.file) setStatus((s) => s || "Analisando o conteúdo…");
-      const { subjects, laws: found } = await extract({ data: payload });
+      const { subjects, laws: found } = await callEdge<{ subjects: SyllabusSubject[]; laws: SyllabusLaw[] }>("extract-syllabus", payload);
       setRows(subjects.map((s) => ({ ...s, on: true })));
       setLaws(found.map((l) => ({ ...l, on: !!l.url })));
     } catch (e) {
@@ -99,7 +100,7 @@ export function SyllabusImportDialog({ trackId, skills }: { trackId: string; ski
         }
       }
       let lawsOk = 0; const lawsFail: string[] = [];
-      for (const l of laws.filter((x) => x.on && x.url)) {
+      for (const l of FEATURES.documentMaterials ? laws.filter((x) => x.on && x.url) : []) {
         try { await fromUrl({ data: { trackId, url: l.url, name: l.name } }); lawsOk++; } catch { lawsFail.push(l.name); }
       }
       if (lawsOk) qc.invalidateQueries({ queryKey: ["documents", trackId] });
@@ -131,7 +132,7 @@ export function SyllabusImportDialog({ trackId, skills }: { trackId: string; ski
                 <Input id="syllabus-file" type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               </div>
               <Textarea rows={5} maxLength={60000} placeholder="Ou cole aqui o conteúdo programático" value={text} onChange={(e) => setText(e.target.value)} />
-          <AIControls feature="syllabus" contextChars={text.length} busy={busy} />
+              {FEATURES.aiSettings && <AIControls feature="syllabus" contextChars={text.length} busy={busy} />}
               {status && <p className="text-sm text-muted-foreground" role="status">{status}</p>}
               <DialogFooter>
                 <Button onClick={read} disabled={busy || (!file && text.trim().length < 20)}><Wand2 className="size-4" />{busy ? "Analisando…" : "Ler com IA"}</Button>
@@ -152,7 +153,7 @@ export function SyllabusImportDialog({ trackId, skills }: { trackId: string; ski
                   </ol>
                 </div>
               ))}
-              {laws.length > 0 && (
+              {FEATURES.documentMaterials && laws.length > 0 && (
                 <div className="space-y-2 rounded-lg border border-border p-3">
                   <p className="text-sm font-medium">Leis e normativos identificados no edital</p>
                   <p className="text-xs text-muted-foreground">Marque as que quer guardar como material da trilha (usadas na Arena em "Meus Documentos / Leis"). Corrija ou cole o link oficial quando faltar.</p>

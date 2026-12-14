@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -82,7 +83,7 @@ function Caderno() {
     <div role="tablist" className="inline-flex max-w-full flex-wrap rounded-lg border bg-secondary/40 p-1">
       {VIEWS.map((v) => <Button variant="ghost" key={v.id} role="tab" aria-selected={view === v.id} onClick={() => changeView(v.id)} className={cn("flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors", view === v.id ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}><v.icon className="size-4" />{v.label}</Button>)}
     </div>
-    {!items.length ? <div className="border-l-2 border-track-accent bg-secondary/40 p-5"><BookMarked className="mb-2 size-5 text-track-accent" /><p>Seu caderno está vazio. Faça uma sessão na Arena e encerre — os aprendizados de cada questão aparecem aqui.</p><Button asChild variant="outline" className="mt-3"><Link to="/arena">Ir para a Arena</Link></Button></div>
+    {!items.length ? <div className="border-l-2 border-track-accent bg-secondary/40 p-5"><BookMarked className="mb-2 size-5 text-track-accent" /><p>{FEATURES.arena ? "Seu caderno está vazio. Faça uma sessão na Arena e encerre — os aprendizados de cada questão aparecem aqui." : "Seu caderno está vazio. Os aprendizados que você salvar aparecem aqui."}</p>{FEATURES.arena && <Button asChild variant="outline" className="mt-3"><Link to="/arena">Ir para a Arena</Link></Button>}</div>
       : view === "tree" ? <TreeView items={items} skillName={skillName} card={card} />
       : view === "atlas" ? <AtlasView items={items} card={card} />
       : <TimelineView items={items} card={card} />}

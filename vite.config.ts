@@ -10,7 +10,8 @@ import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 export default defineConfig({
   tanstackStart: {
     // Hospedagem estática (Hostinger): gera um shell SPA e pré-renderiza as páginas públicas.
-    spa: { enabled: true },
+    // O shell usa um caminho próprio para não colidir com a página "/" pré-renderizada.
+    spa: { enabled: true, maskPath: "/?spa-shell", prerender: { outputPath: "/app-shell" } },
     prerender: { enabled: true, crawlLinks: false, autoStaticPathsDiscovery: false },
     pages: [{ path: "/" }, { path: "/sobre" }],
   },

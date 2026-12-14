@@ -1,3 +1,4 @@
+import { StudyLink, studyLabel } from "@/components/StudyLink";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -61,7 +62,7 @@ export function TodayPlanCard() {
     </div>
     <div className="flex gap-2">
       <Button variant="outline" asChild><Link to="/plano">Ver plano</Link></Button>
-      {next?.kind === "study" && next.skillId && next.topic && <Button asChild><Link to="/arena" search={{ skill: next.skillId, topic: next.topic }}>Próximo bloco</Link></Button>}
+      {next?.kind === "study" && next.skillId && next.topic && <Button asChild><StudyLink skill={next.skillId} topic={next.topic}>{studyLabel("Próximo bloco", "Registrar estudo")}</StudyLink></Button>}
     </div>
   </section>;
 }

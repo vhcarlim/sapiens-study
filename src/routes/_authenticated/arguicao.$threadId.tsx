@@ -1,6 +1,7 @@
+import { FEATURES } from "@/lib/features";
 import { PageSkeleton } from "@/components/PageTransition";
 import { AIControls } from "@/components/AIControls";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -20,6 +21,7 @@ import { celebrateReward } from "@/lib/gamification";
 import { reviewDraftKey, STUDY_TIME_ZONE } from "@/lib/study-day";
 
 export const Route = createFileRoute("/_authenticated/arguicao/$threadId")({
+  beforeLoad: () => { if (!FEATURES.reviewChat) throw redirect({ to: "/review" }); },
   head: () => ({ meta: [{ title: "Arguição ativa — Sapiens Study" }, { name: "description", content: "Pratique seu conhecimento com desafios situacionais e acompanhe seu domínio." }, { property: "og:title", content: "Arguição ativa — Sapiens Study" }, { property: "og:description", content: "Pratique seu conhecimento com desafios situacionais e acompanhe seu domínio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: ReviewConversation,
 });

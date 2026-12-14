@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { AISettingsPanel } from "@/components/AIControls";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -48,7 +49,7 @@ export function SettingsDialog({ userId, onClose }: { userId: string; onClose: (
 
   return <Dialog open onOpenChange={(o) => !o && onClose()}>
     <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-      <DialogHeader><DialogTitle>Configurações</DialogTitle><DialogDescription>Tema e som neste navegador; entrevista e preferências de IA na sua conta.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Configurações</DialogTitle><DialogDescription>{FEATURES.aiSettings ? "Tema e som neste navegador; entrevista e preferências de IA na sua conta." : "Tema e som neste navegador; entrevista na sua conta."}</DialogDescription></DialogHeader>
       <div>
         <Row title="Tema escuro" desc="Homo Deus (preto e verde) ou Sapiens (bege e azul)."><Switch checked={dark} onCheckedChange={setTheme} aria-label="Tema escuro" /></Row>
         <div className="border-b py-3"><p className="text-sm font-medium">Acessibilidade · tamanho do texto</p><p className="mb-2 text-xs text-muted-foreground">Aumenta letras e espaços do site inteiro, sem desalinhar.</p><TextSizeOptions /></div>
@@ -62,7 +63,7 @@ export function SettingsDialog({ userId, onClose }: { userId: string; onClose: (
         <Row title="Fuso do dia de estudo" desc="Ofensiva e meta diária viram à meia-noite de Brasília."><span className="font-mono text-xs text-muted-foreground">UTC−3</span></Row>
         <Row title="Registro rápido" desc="Abre o lançamento de estudo de qualquer tela."><span className="font-mono text-xs text-muted-foreground">Ctrl/⌘ + K</span></Row>
       </div>
-      <AISettingsPanel />
+      {FEATURES.aiSettings && <AISettingsPanel />}
     </DialogContent>
   </Dialog>;
 }

@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { CreditFooter } from "@/components/CreditFooter";
 import { isAdminQuery } from "@/lib/admin";
 import { TrackProvider, useTrack } from "@/lib/tracks";
@@ -8,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LayoutDashboard, Inbox, ListChecks, Sparkles, Plus, Swords, FileText, CalendarRange, BookMarked, Database, MoreHorizontal, Keyboard } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { activitiesQuery } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -31,13 +32,14 @@ export const Route = createFileRoute("/_authenticated")({
   component: Layout,
 });
 
-const nav = [
+const allNav = [
   { to: "/dashboard", label: "Painel", icon: LayoutDashboard },
   { to: "/plano", label: "Plano", icon: CalendarRange },
   { to: "/arena", label: "Arena", icon: Swords },
   { to: "/provas", label: "Provas", icon: FileText },
   { to: "/skills", label: "Competências", icon: Sparkles },
 ] as const;
+const nav = allNav.filter((n) => n.to !== "/arena" || FEATURES.arena);
 const more = [
   { to: "/caderno", label: "Caderno", icon: BookMarked },
   { to: "/review", label: "Revisão", icon: Inbox },
@@ -55,7 +57,7 @@ function TrackLayout() {
   const { trackId, track, loading, error } = useTrack();
   const { data: pending } = useQuery(activitiesQuery("pending", trackId));
   const { data: isAdmin } = useQuery(isAdminQuery(user.id));
-  const moreNav = isAdmin ? [...more, { to: "/banco" as const, label: "Banco de questões", icon: Database }] : more;
+  const moreNav = isAdmin && FEATURES.questionBank ? [...more, { to: "/banco" as const, label: "Banco de questões", icon: Database }] : more;
   const [open, setOpen] = useState(false);
   const [help, setHelp] = useState(false);
 
@@ -132,7 +134,7 @@ function TrackLayout() {
         {loading ? <PageSkeleton /> : error ? <p className="text-destructive">Não foi possível carregar suas trilhas. Tente recarregar a página.</p> : trackId ? <div key={trackId} className="border-t-2 border-track-accent pt-6 transition-colors duration-500"><Outlet /></div> : <div className="py-16 text-center"><LayersEmpty /></div>}
       </main>
       <div className="pb-16 md:pb-0"><CreditFooter /></div>
-      <nav aria-label="Principal (celular)" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-background/95 backdrop-blur md:hidden">
+      <nav aria-label="Principal (celular)" style={{ "--nav-cols": nav.length + 1 } as CSSProperties} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-[repeat(var(--nav-cols),minmax(0,1fr))] border-t bg-background/95 backdrop-blur md:hidden">
         {nav.map((n) => (
           <Link key={n.to} to={n.to} className="relative flex flex-col items-center gap-0.5 py-2 text-[0.625rem] text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary active:bg-primary/15" activeProps={{ className: "!text-track-accent" }}>
             {({ isActive }) => <>{isActive && <span aria-hidden className="nav-indicator-mobile absolute inset-x-4 top-0 h-0.5 bg-track-accent" />}<n.icon className="size-5" />{n.label === "Competências" ? "Matérias" : n.label}</>}
@@ -152,7 +154,7 @@ function TrackLayout() {
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle>Atalhos do teclado</DialogTitle></DialogHeader>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            {[["Ctrl + K", "Registrar atividade"], ["A – E", "Escolher alternativa (Arena)"], ["Enter", "Confirmar / próxima questão"], ["?", "Abrir esta ajuda"]].map(([k, d]) => (
+            {[["Ctrl + K", "Registrar atividade"], ...(FEATURES.arena ? [["A – E", "Escolher alternativa (Arena)"]] : []), ["Enter", "Confirmar / próxima questão"], ["?", "Abrir esta ajuda"]].map(([k, d]) => (
               <div key={k} className="contents"><dt><kbd className="rounded border bg-secondary px-1.5 py-0.5 font-mono text-xs">{k}</kbd></dt><dd className="text-muted-foreground">{d}</dd></div>
             ))}
           </dl>

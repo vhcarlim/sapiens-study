@@ -1,3 +1,4 @@
+import { StudyLink, studyLabel } from "@/components/StudyLink";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown, Eye, Flag, Focus, Leaf, Maximize2, Minimize2, Minus, Moon, Plus, RotateCcw, Settings2, Sun, Trees, X } from "lucide-react";
@@ -15,7 +16,7 @@ const SHORTCUTS: [CityDistrict, string][] = [["geral", "Geral"], ["cidadela", "C
 const MODES: [CityPreview, string][] = [["today", "Hoje"], ["next", "Próximos marcos"], ["horizon", "Horizonte completo"]];
 
 function GoalAction({ goal }: { goal: CityGoal }) {
-  if (goal.action === "arena") return <Button asChild size="sm"><Link to="/arena" search={{ ...(goal.skillId ? { skill: goal.skillId } : {}), ...(goal.topic ? { topic: goal.topic } : {}) }}>Estudar agora <ArrowRight className="size-4" /></Link></Button>;
+  if (goal.action === "arena") return <Button asChild size="sm"><StudyLink skill={goal.skillId} topic={goal.topic}>{studyLabel("Estudar agora")} <ArrowRight className="size-4" /></StudyLink></Button>;
   const to = goal.action === "review" ? "/review" : goal.action === "skills" ? "/skills" : "/plano";
   return <Button asChild size="sm"><Link to={to}>{goal.action === "review" ? "Fazer revisão" : goal.action === "skills" ? "Adicionar matérias" : "Abrir plano"}<ArrowRight className="size-4" /></Link></Button>;
 }
@@ -130,7 +131,7 @@ export function CityCard({ state, storageKey, global = false }: { state: CitySta
       {target === "materias" && tower && <div className="mt-3 flex flex-wrap items-center gap-3">
         <Select value={tower.id} onValueChange={setTowerId}><SelectTrigger className="w-full sm:w-72" aria-label="Torre da matéria"><SelectValue /></SelectTrigger><SelectContent>{state.towers.map((t) => <SelectItem key={t.id} value={t.id}>{t.name} · {t.mastery}%</SelectItem>)}</SelectContent></Select>
         <p className="text-sm">{tower.mastery}% → {Math.min(100, (Math.floor(tower.mastery / 20) + 1) * 20)}% de domínio{tower.needsReview ? " · revisão pendente" : ""}</p>
-        {!global && tower.topic && <Button asChild size="sm" variant="outline"><Link to="/arena" search={{ skill: tower.id, topic: tower.topic }}>Estudar esta matéria <ArrowRight className="size-4" /></Link></Button>}
+        {!global && tower.topic && <Button asChild size="sm" variant="outline"><StudyLink skill={tower.id} topic={tower.topic}>{studyLabel("Estudar esta matéria")} <ArrowRight className="size-4" /></StudyLink></Button>}
       </div>}
       {global ? <p className="mt-3 text-sm text-muted-foreground">Selecione “Esta trilha” para ver suas metas de construção e estudar as matérias dela.</p> : <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {shownGoals.map((goal) => <article key={goal.id} className="flex min-w-0 flex-col rounded-lg border border-border p-4">

@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { FEATURES } from "@/lib/features";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { isAdminQuery } from "@/lib/admin";
 
 export const Route = createFileRoute("/_authenticated/banco")({
+  beforeLoad: () => { if (!FEATURES.questionBank) throw redirect({ to: "/dashboard" }); },
   head: () => ({ meta: [
     { title: "Banco de questões — Sapiens Study" },
     { name: "description", content: "Revise, aprove e desative questões oficiais importadas para a Arena." },

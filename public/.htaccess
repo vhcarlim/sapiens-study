@@ -1,0 +1,32 @@
+# Sapiens Study na Hostinger (site estático, SPA).
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Força HTTPS e o domínio sem "www".
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://sapiensstudy.com.br%{REQUEST_URI} [L,R=301]
+
+  # Arquivos e pastas que existem são servidos direto (inclui / e /sobre pré-renderizados).
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Qualquer outra rota do app abre o shell da SPA, que carrega a página certa no navegador.
+  RewriteRule ^ /app-shell.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Arquivos com hash no nome podem ficar em cache por um ano; o HTML sempre é revalidado.
+  <FilesMatch "\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

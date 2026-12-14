@@ -1,5 +1,6 @@
+import { FEATURES } from "@/lib/features";
 import { AIControls } from "@/components/AIControls";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { DocumentMaterials } from "@/components/DocumentMaterials";
 import { QuestionFeedback } from "@/components/QuestionFeedback";
@@ -31,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { distillRound, saveLearnings } from "@/lib/learnings";
 
 export const Route = createFileRoute("/_authenticated/arena")({
+  beforeLoad: () => { if (!FEATURES.arena) throw redirect({ to: "/dashboard" }); },
   validateSearch: z.object({ skill: z.string().optional(), topic: z.string().optional(), question: z.string().uuid().optional() }),
   head: () => ({ meta: [
     { title: "Arena de estudo ativo · Sapiens Study" },

@@ -1,3 +1,4 @@
+import { StudyLink, studyLabel } from "@/components/StudyLink";
 import { Link } from "@tanstack/react-router";
 import { Check, Circle, Clock, Flag, Sparkles } from "lucide-react";
 import type { RoadmapBlock, TopicStatus } from "@/lib/skill-roadmap";
@@ -37,7 +38,7 @@ export function SkillRoadmapTree({ blocks }: { blocks: RoadmapBlock[] }) {
                     <div className={`min-w-0 ${left ? "" : "md:col-start-2"}`}>
                       <div className="relative z-10 rounded-md border-2 border-foreground px-4 py-3 shadow-[3px_3px_0_0_var(--color-foreground)]" style={{ background: `color-mix(in oklch, ${s.color} 30%, var(--color-card))` }}>
                         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                          <Link to="/arena" search={{ skill: s.id }} className="min-w-0 break-words font-semibold hover:underline">{s.name}</Link>
+                          <StudyLink skill={s.id} className="min-w-0 break-words text-left font-semibold hover:underline">{s.name}</StudyLink>
                           <span className="font-mono text-xs">{s.done}/{s.total} · {s.mastery}%</span>
                         </div>
                         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background/60"><div className="h-full bg-foreground/70" style={{ width: `${s.total ? (s.done / s.total) * 100 : 0}%` }} /></div>
@@ -49,11 +50,11 @@ export function SkillRoadmapTree({ blocks }: { blocks: RoadmapBlock[] }) {
                             <ul className="flex flex-wrap gap-2">
                               {g.items.map((t, ti) => (
                                 <li key={`${t.topic}-${ti}`} className="min-w-0 max-w-full">
-                                  <Link to="/arena" search={{ skill: s.id, topic: t.topic }} title={`${STATUS[t.status].label}${t.sessions ? ` · ${t.sessions} sessões` : ""} — praticar na Arena`}
+                                  <StudyLink skill={s.id} topic={t.topic} title={`${STATUS[t.status].label}${t.sessions ? ` · ${t.sessions} sessões` : ""} — ${studyLabel("praticar na Arena", "registrar estudo")}`}
                                     className={`flex max-w-full items-center gap-2 rounded-md border-2 bg-card px-3 py-1.5 text-left text-xs transition hover:-translate-y-0.5 hover:border-primary hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring ${t.next ? "border-primary ring-2 ring-primary/40" : "border-foreground/70"}`}>
                                     {t.next && <Flag className="size-3.5 shrink-0 text-primary" aria-label="Próximo sugerido" />}
                                     <span className="min-w-0 break-words">{t.label}</span><Badge status={t.status} />
-                                  </Link>
+                                  </StudyLink>
                                 </li>
                               ))}
                             </ul>

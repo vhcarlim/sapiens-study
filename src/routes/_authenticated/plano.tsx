@@ -1,3 +1,5 @@
+import { FEATURES } from "@/lib/features";
+import { StudyLink, studyLabel } from "@/components/StudyLink";
 import { PageSkeleton } from "@/components/PageTransition";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -166,22 +168,22 @@ function PlanPage() {
 
     <BalanceSection skills={skills} acts={planActs} points={points} today={today} />
 
-    <AiComment trackId={trackId} summary={() => [
+    {FEATURES.planComments && <AiComment trackId={trackId} summary={() => [
       `Fase atual: ${PHASE_INFO[phase].label}. Dias até a prova: ${daysLeft ?? "sem data"}.`,
       `Disponibilidade semanal (min, seg–dom): ${weekly.join(", ")}. Capacidade até a prova: ${capacity ?? "?"} min; necessidade estimada: ${need} min.`,
       `Cobertura atual: ${Math.round(proj.now * 100)}%, projetada: ${Math.round(proj.projected * 100)}%.`,
       `Matérias (pontos no edital | tópicos vistos/total): ${coverage.slice(0, 25).map((c) => `${c.name} (${fmtNum(c.points)} | ${c.seen}/${c.total})`).join("; ")}.`,
       `Semana planejada: ${week.filter((d) => !d.isPast).map((d) => `${d.weekday}: ${d.blocks.map((b) => b.skillName).join(", ") || "livre"}`).join(" / ")}.`,
-    ].join("\n")} />
+    ].join("\n")} />}
   </div>;
 }
 
 function BlockAction({ kind, skillId, topic, big }: { kind: string; skillId: string | null; topic: string | null; big?: boolean }) {
-  if (big) { if (kind === "review") return <Button asChild><Link to="/review"><Inbox className="size-4" />Revisar agora</Link></Button>; if (kind === "mock") return <Button asChild><Link to="/provas"><FileText className="size-4" />Fazer simulado</Link></Button>; if (!skillId || !topic) return null; return <Button asChild><Link to="/arena" search={{ skill: skillId, topic }}><Swords className="size-4" />Começar o próximo bloco</Link></Button>; }
+  if (big) { if (kind === "review") return <Button asChild><Link to="/review"><Inbox className="size-4" />Revisar agora</Link></Button>; if (kind === "mock") return <Button asChild><Link to="/provas"><FileText className="size-4" />Fazer simulado</Link></Button>; if (!skillId || !topic) return null; return <Button asChild><StudyLink skill={skillId} topic={topic}><Swords className="size-4" />{studyLabel("Começar o próximo bloco", "Registrar este bloco")}</StudyLink></Button>; }
   if (kind === "review") return <Button size="sm" variant="link" className="h-auto p-0 text-xs" asChild><Link to="/review"><Inbox className="size-3" />Revisar</Link></Button>;
   if (kind === "mock") return <Button size="sm" variant="link" className="h-auto p-0 text-xs" asChild><Link to="/provas"><FileText className="size-3" />Abrir provas</Link></Button>;
   if (!skillId || !topic) return null;
-  return <Button size="sm" variant="link" className="h-auto p-0 text-xs" asChild><Link to="/arena" search={{ skill: skillId, topic }}><Swords className="size-3" />Iniciar na Arena</Link></Button>;
+  return <Button size="sm" variant="link" className="h-auto p-0 text-xs" asChild><StudyLink skill={skillId} topic={topic}><Swords className="size-3" />{studyLabel("Iniciar na Arena")}</StudyLink></Button>;
 }
 
 function Timeline({ examDate, daysLeft, phase }: { examDate: string | null; daysLeft: number | null; phase: PlanPhase }) {

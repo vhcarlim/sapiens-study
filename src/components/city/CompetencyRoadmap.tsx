@@ -1,3 +1,4 @@
+import { StudyLink, studyLabel } from "@/components/StudyLink";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, ChevronDown, Route, Search, TowerControl } from "lucide-react";
@@ -34,10 +35,10 @@ export function CompetencyRoadmap({ state, onPreview }: { state: CityState; onPr
             {row.milestones.map((milestone) => <li key={milestone.goal} className={`border-t-2 pt-2 ${milestone.reached ? "border-track-accent text-track-accent" : milestone.goal === row.nextMilestone ? "border-primary text-foreground" : "border-border text-muted-foreground"}`}><span className="flex items-center gap-1 font-mono text-xs">{milestone.reached && <Check className="size-3 shrink-0" aria-label="Alcançado" />}{milestone.goal}%</span><span className="mt-1 block text-xs">{milestone.reached ? "Alcançado" : milestone.goal === row.nextMilestone ? "Próximo" : "Adiante"}</span></li>)}
           </ol>
           <div className="flex flex-wrap gap-2">
-            <Button asChild size="sm">{row.action === "review" ? <Link to="/review">Revisar <ArrowRight className="size-4" /></Link> : <Link to="/arena" search={{ skill: row.id, ...(row.topic ? { topic: row.topic } : {}) }}>Estudar <ArrowRight className="size-4" /></Link>}</Button>
+            <Button asChild size="sm">{row.action === "review" ? <Link to="/review">Revisar <ArrowRight className="size-4" /></Link> : <StudyLink skill={row.id} topic={row.topic}>{studyLabel("Estudar")} <ArrowRight className="size-4" /></StudyLink>}</Button>
             <Button variant="outline" size="sm" onClick={() => onPreview(row.id)}><TowerControl className="size-4" />Ver próxima torre</Button>
           </div>
-          {row.topics.length > 0 && <details className="mt-4 group"><summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground"><ChevronDown className="size-4 transition-transform group-open:rotate-180" />{row.topics.length} tópicos do edital</summary><ul className="mt-2 space-y-1 border-l border-border pl-3">{row.topics.map((topic, n) => <li key={`${topic}-${n}`}><Button asChild size="sm" variant="ghost" className="h-auto w-full justify-between whitespace-normal py-2 text-left"><Link to="/arena" search={{ skill: row.id, topic }}><span className="min-w-0 break-words">{topic}</span><ArrowRight className="size-4 shrink-0" /></Link></Button></li>)}</ul></details>}
+          {row.topics.length > 0 && <details className="mt-4 group"><summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground"><ChevronDown className="size-4 transition-transform group-open:rotate-180" />{row.topics.length} tópicos do edital</summary><ul className="mt-2 space-y-1 border-l border-border pl-3">{row.topics.map((topic, n) => <li key={`${topic}-${n}`}><Button asChild size="sm" variant="ghost" className="h-auto w-full justify-between whitespace-normal py-2 text-left"><StudyLink skill={row.id} topic={topic}><span className="min-w-0 break-words">{topic}</span><ArrowRight className="size-4 shrink-0" /></StudyLink></Button></li>)}</ul></details>}
         </li>)}
       </ol>
       {!rows.length && <p className="py-5 text-sm text-muted-foreground">{!roadmap.length ? "Adicione competências para iniciar seu roteiro." : "Nenhuma competência neste filtro."}</p>}

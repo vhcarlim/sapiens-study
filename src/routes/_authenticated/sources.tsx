@@ -1,7 +1,7 @@
+import { FEATURES } from "@/lib/features";
 import { useTrack } from "@/lib/tracks";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { RefreshCw, Trash2, ShieldCheck } from "lucide-react";
@@ -9,7 +9,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { supabase } from "@/integrations/supabase/client";
 import { type Source, sourcesQuery, todayStr } from "@/lib/data";
-import { syncSource } from "@/lib/sync.functions";
+import { callEdge } from "@/lib/edge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -56,7 +56,7 @@ function SourcesPage() {
           <SourceCard key={s.id} s={s} />
         ))}
       </div>
-      <DocumentMaterials key={trackId} trackId={trackId} />
+      {FEATURES.documentMaterials && <DocumentMaterials key={trackId} trackId={trackId} />}
       <form onSubmit={add} className="flex flex-wrap gap-2 rounded-lg border border-dashed p-4">
         <input
           type="color"
@@ -75,7 +75,6 @@ function SourcesPage() {
 function SourceCard({ s }: { s: Source }) {
   const { trackId } = useTrack();
   const qc = useQueryClient();
-  const sync = useServerFn(syncSource);
   const [name, setName] = useState(s.name);
   const [username, setUsername] = useState(s.username ?? "");
   const [syncing, setSyncing] = useState(false);
@@ -91,11 +90,11 @@ function SourceCard({ s }: { s: Source }) {
     setSyncing(true);
     try {
       if (username.trim() !== (s.username ?? "")) await update({ username: username.trim().slice(0, 80) });
-      const r = await sync({ data: { sourceId: s.id, trackId, today: todayStr() } });
+      const r = await callEdge<{ ok: boolean; message: string; created: number }>("sync-source", { sourceId: s.id, trackId, today: todayStr() });
       r.ok ? toast.success(r.message) : toast.error(r.message);
       qc.invalidateQueries();
-    } catch {
-      toast.error("Falha ao sincronizar");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Falha ao sincronizar");
     }
     setSyncing(false);
   }

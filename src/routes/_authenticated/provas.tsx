@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { PageSkeleton } from "@/components/PageTransition";
 import { AIControls } from "@/components/AIControls";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -56,14 +57,14 @@ function Provas() {
 
   return <div className="mx-auto max-w-3xl space-y-8">
     <header>
-      <Button variant="ghost" size="sm" asChild><Link to="/arena"><ArrowLeft className="size-4" />Arena</Link></Button>
+      {FEATURES.arena && <Button variant="ghost" size="sm" asChild><Link to="/arena"><ArrowLeft className="size-4" />Arena</Link></Button>}
       <p className="mt-3 font-mono text-xs text-track-accent">PROVAS ANTERIORES · {track?.name?.toUpperCase()}</p>
       <h1 className="mt-1 text-3xl font-bold">Treine com a prova real</h1>
-      <p className="mt-2 text-muted-foreground">Envie a prova e o gabarito oficial para praticar questão a questão, ou registre quanto você acertou para ganhar insígnias.</p>
+      <p className="mt-2 text-muted-foreground">{FEATURES.examAI ? "Envie a prova e o gabarito oficial para praticar questão a questão, ou registre quanto você acertou para ganhar insígnias." : "Registre quanto você acertou em cada prova para acompanhar sua evolução e ganhar insígnias."}</p>
     </header>
     <div className="flex flex-wrap gap-2">
-      <Button onClick={() => setImporting(true)}><FileUp className="size-4" />Importar prova e gabarito</Button>
-      <Button variant="outline" onClick={() => setScoring("new")}><Award className="size-4" />Registrar nota de prova feita no papel</Button>
+      {FEATURES.examAI && <Button onClick={() => setImporting(true)}><FileUp className="size-4" />Importar prova e gabarito</Button>}
+      <Button variant={FEATURES.examAI ? "outline" : "default"} onClick={() => setScoring("new")}><Award className="size-4" />Registrar nota de prova feita no papel</Button>
     </div>
     {isLoading ? <PageSkeleton /> : !exams.length ? <p className="text-sm text-muted-foreground">Nenhuma prova ainda nesta trilha.</p> :
       <div className="divide-y rounded-lg border">{exams.map((e) => {
@@ -80,7 +81,7 @@ function Provas() {
           <Button size="icon" variant="ghost" aria-label={`Excluir ${e.title}`} onClick={() => remove(e)}><Trash2 className="size-4 text-destructive" /></Button>
         </div>;
       })}</div>}
-    <ImportDialog open={importing} onOpenChange={setImporting} trackId={trackId} />
+    {FEATURES.examAI && <ImportDialog open={importing} onOpenChange={setImporting} trackId={trackId} />}
     {scoring && <ScoreDialog exam={scoring === "new" ? null : scoring} trackId={trackId} onClose={() => setScoring(null)} />}
     {renaming && <RenameDialog exam={renaming} onClose={() => setRenaming(null)} />}
   </div>;
@@ -271,7 +272,7 @@ function Practice({ exam, onExit }: { exam: PastExam; onExit: () => void }) {
       </button>;
     })}</div>
     {picked && <p className="text-sm text-muted-foreground">Gabarito oficial: <strong>{q.answer}</strong></p>}
-    {picked && <QuestionChat key={index} exam={exam} q={q} picked={picked} chat={chats[index] ?? []} onChange={(c) => setChats((s) => ({ ...s, [index]: c }))} />}
+    {picked && FEATURES.examAI && <QuestionChat key={index} exam={exam} q={q} picked={picked} chat={chats[index] ?? []} onChange={(c) => setChats((s) => ({ ...s, [index]: c }))} />}
     <div className="flex justify-between">
       <Button variant="ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>Anterior</Button>
       {index < exam.questions.length - 1 ? <Button onClick={() => setIndex(index + 1)}>Próxima</Button> : <Button onClick={finish}>Finalizar prova</Button>}
