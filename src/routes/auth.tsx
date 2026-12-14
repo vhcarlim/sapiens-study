@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,8 +68,12 @@ function AuthPage() {
   }
 
   async function google() {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: new URL(`/auth?next=${encodeURIComponent(next)}`, window.location.origin).href });
-    if (r.error) toast.error("Não foi possível entrar com Google");
+    // Login do Google direto pelo Supabase (sem o intermediário da Lovable).
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: new URL(`/auth?next=${encodeURIComponent(next)}`, window.location.origin).href },
+    });
+    if (error) toast.error("Não foi possível entrar com Google");
   }
 
   return (
