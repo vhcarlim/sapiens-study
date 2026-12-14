@@ -1,4 +1,4 @@
-project_id = "fvqoppolguxkjfojqmvk"
+project_id = "spswbxcfwehbmqgqwwey"
 
 # As funções checam a sessão do usuário por conta própria (supabase.auth.getUser).
 [functions.extract-syllabus]

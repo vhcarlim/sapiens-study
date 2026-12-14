@@ -232,6 +232,13 @@
       "when": 1797200000000,
       "tag": "0032_syllabus_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797200100000,
+      "tag": "0033_revoke_trigger_functions",
+      "breakpoints": true
     }
   ]
 }
