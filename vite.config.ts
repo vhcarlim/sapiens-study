@@ -9,10 +9,12 @@ import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 export default defineConfig({
   tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+    // Hospedagem estática (Hostinger): gera um shell SPA e pré-renderiza as páginas públicas.
+    spa: { enabled: true },
+    prerender: { enabled: true, crawlLinks: false, autoStaticPathsDiscovery: false },
+    pages: [{ path: "/" }, { path: "/sobre" }],
   },
+  nitro: false,
   // Pre-bundle the PDF reader so the first edital import doesn't trigger a full page reload in dev.
   vite: { plugins: [mcpPlugin()], optimizeDeps: { include: ["pdfjs-dist"] } },
 });
