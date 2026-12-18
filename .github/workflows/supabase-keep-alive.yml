@@ -1,6 +1,7 @@
 # Mantém o projeto gratuito do Supabase ativo: o plano grátis pausa o banco após 7 dias sem uso.
-# Faz uma consulta leve duas vezes por semana. Precisa dos secrets SUPABASE_URL e
-# SUPABASE_PUBLISHABLE_KEY no repositório (Settings > Secrets and variables > Actions).
+# Faz uma consulta leve duas vezes por semana. Usa só a URL e a chave pública do projeto,
+# as mesmas que já ficam no site; nenhum segredo é necessário.
+# O GitHub só roda agendamentos que estão na branch padrão (main).
 name: Supabase keep-alive
 
 on:
@@ -17,13 +18,9 @@ jobs:
     steps:
       - name: Consulta leve no banco
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: https://spswbxcfwehbmqgqwwey.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_JzcCttuCYFGSimIKdZeWoA_pYEeLl7x
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "Secrets ainda não configurados; nada a fazer."
-            exit 0
-          fi
           code=$(curl -s -o /dev/null -w "%{http_code}" \
             -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
             "$SUPABASE_URL/rest/v1/study_tracks?select=id&limit=1")
